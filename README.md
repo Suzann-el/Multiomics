@@ -40,8 +40,6 @@ streamlit run app.py
 # ou
 docker compose up --build   # http://localhost:8501
 ```
-L'app attend dans `app/models/` : `gdsc2_cls_best.joblib`, `tcga_cls_best.joblib`,
-`scaler_tcga.joblib`, `pca_tcga.joblib` (+ `imputer_tcga.joblib`, `gene_list.json`).
 L'app prédit la **survie à 5 ans** uniquement : le modèle erlotinib vit dans l'espace GDSC2 et n'est pas applicable aux tumeurs TCGA sans harmonisation (voir MOLI, NB04).
 Sans ces fichiers, les prédictions sont désactivées (aucune probabilité factice).
 
