@@ -18,7 +18,7 @@ def get_models():
 
 models = get_models()
 loaded = [k for k in models if not k.startswith("_") and k != "gene_list"]
-required = {"gdsc2_cls", "tcga_cls", "pca", "scaler"}
+required = {"tcga_cls", "pca", "scaler"}
 missing = sorted(required - set(models))
 
 if missing:
@@ -43,13 +43,13 @@ if go and rna_file:
     c1, c2 = st.columns([2, 1])
     with c1:
         st.subheader("Résultats")
-        m1, m2 = st.columns(2)
         fmt = lambda v: "n/a" if v is None else f"{v:.1%}"
-        m1.metric("Sensibilité erlotinib", fmt(res["prob_erlotinib"]))
-        m2.metric("Survie à 5 ans", fmt(res["prob_survival_5y"]))
+        st.metric("Probabilité de survie à 5 ans", fmt(res["prob_survival_5y"]))
+        st.caption("Performance du modèle en validation croisée : AUC ≈ 0,59 (proche du hasard) — "
+                   "à ne pas utiliser pour une décision individuelle.")
         st.info(res["clinical_interpretation"])
         if res["shap_top10"]:
-            st.subheader("Contributions SHAP (survie 5 ans)")
+            st.subheader("Variables les plus contributives (survie 5 ans)")
             st.bar_chart(pd.DataFrame.from_dict(res["shap_top10"], orient="index", columns=["SHAP"]))
     with c2:
         st.subheader("Mutations")

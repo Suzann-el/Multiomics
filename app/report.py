@@ -17,8 +17,7 @@ def generate_report(result):
     pdf.set_font("Helvetica", "B", 13)
     pdf.cell(0, 10, "Resultats", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 11)
-    for label, value in [("Sensibilite erlotinib", _pct(result["prob_erlotinib"])),
-                         ("Survie 5 ans", _pct(result["prob_survival_5y"]))]:
+    for label, value in [("Survie 5 ans", _pct(result["prob_survival_5y"]))]:
         pdf.cell(90, 8, label, border=1)
         pdf.cell(0, 8, value, border=1, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(6)

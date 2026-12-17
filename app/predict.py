@@ -70,7 +70,9 @@ def predict_patient(expr_df, mut_dict, models):
     out = {"prob_erlotinib": None, "prob_survival_5y": None,
            "shap_top10": {}, "mutations": mut_dict, "warnings": warns}
 
-    for key, field in [("gdsc2_cls", "prob_erlotinib"), ("tcga_cls", "prob_survival_5y")]:
+    warns.append("Sensibilité erlotinib non disponible : le modèle est entraîné sur l'expression "
+                 "de lignées cellulaires GDSC2 (espace PCA différent des tumeurs TCGA).")
+    for key, field in [("tcga_cls", "prob_survival_5y")]:
         if key in models:
             try:
                 out[field] = float(models[key].predict_proba(X_f)[0, 1])
@@ -79,15 +81,18 @@ def predict_patient(expr_df, mut_dict, models):
 
     if "tcga_cls" in models:
         try:
-            import shap
-            sv = shap.TreeExplainer(models["tcga_cls"]).shap_values(X_f)
-            if isinstance(sv, list):
-                sv = sv[1]
-            top = np.argsort(np.abs(sv[0]))[::-1][:10]
+            m = models["tcga_cls"]
+            if hasattr(m, "coef_"):                      # modèle linéaire : contribution = coef * x
+                contrib = m.coef_[0] * X_f[0]
+            else:                                        # arbres : SHAP
+                import shap
+                sv = shap.TreeExplainer(m).shap_values(X_f)
+                contrib = (sv[1] if isinstance(sv, list) else sv)[0]
+            top = np.argsort(np.abs(contrib))[::-1][:10]
             names = [f"PC{i+1}" if i < X_pca.shape[1] else KEY_GENES[i - X_pca.shape[1]] for i in top]
-            out["shap_top10"] = {n: float(sv[0][i]) for n, i in zip(names, top)}
+            out["shap_top10"] = {n: float(contrib[i]) for n, i in zip(names, top)}
         except Exception as e:
-            warns.append(f"SHAP indisponible ({type(e).__name__}).")
+            warns.append(f"Contributions indisponibles ({type(e).__name__}).")
 
     lines = []
     if out["prob_erlotinib"] is not None:
