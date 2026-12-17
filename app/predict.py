@@ -49,10 +49,7 @@ def _prepare(expr_df, models):
     else:
         warns.append("gene_list.json absent : l'ordre/le nombre de gènes n'est pas vérifié.")
     X = expr_df.values.astype(float)
-    if "imputer" in models:
-        X = models["imputer"].transform(X)
-    else:
-        X = np.nan_to_num(X)
+    X = np.nan_to_num(X)
     if "scaler" in models:
         X = models["scaler"].transform(X)
     if "pca" not in models:
