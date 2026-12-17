@@ -1,12 +1,11 @@
-# MultiOmics Response Predictor — Challenge 2 (IHU Prism / ICAN)
+# MultiOmics Response Predictor 
 
 Prédiction de réponse thérapeutique à partir de données multi-omiques :
 - **Régression / classification** de la sensibilité à l'erlotinib (GDSC2, LN_IC50) ;
 - **Classification** de la survie à 5 ans (TCGA-BRCA) ;
 - **Transfer learning** GDSC2 → TCGA (MOLI), interprétabilité SHAP, application Streamlit.
 
-![UMAP TCGA-BRCA](docs/umap_tcga_ihc.png)
-*UMAP du RNA-seq TCGA-BRCA (n=1218), coloré par sous-type IHC (ER/PR/HER2) issu des données cliniques réelles.*
+
 
 ## Données (toutes réelles, non versionnées)
 | Source | Contenu |
@@ -17,9 +16,8 @@ Prédiction de réponse thérapeutique à partir de données multi-omiques :
 | LinkedOmics | Mutations TCGA-BRCA (MutSig2CV) |
 | cBioPortal | Données cliniques TCGA-BRCA |
 
-Les notebooks lisent/écrivent dans Google Drive : `MyDrive/multiomics_data/{gdsc,tcga,processed,models}`.
 
-## Notebooks (`notebooks/`, à exécuter dans Google Colab, dans l'ordre)
+## Notebooks 
 NB01 collecte → NB02 EDA/préprocessing → NB03 modèles de base → NB04 MOLI → NB05 SHAP → NB06 app.
 
 ## Résultats (validation croisée 5 plis)
