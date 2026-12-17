@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+*.parquet
+multiomics_data/
+app/models/*
+!app/models/.gitkeep
+!app/models/gene_list.json
