@@ -16,7 +16,6 @@ Deux patients atteints du même cancer ne réagissent pas toujours de la même f
 
 Les « données multi-omiques » décrivent une tumeur à plusieurs niveaux : quels gènes sont actifs (expression), quels gènes sont mutés, etc. L'idée est d'apprendre à un algorithme à repérer, dans ces données, des signes associés à une meilleure ou à une moins bonne réponse.
 
-Ce projet a été réalisé dans le cadre du **Challenge 2 « Prédiction de réponses – Data Science et Omics »** (IHU Prism / ICAN / Rosetta Omics).
 
 ## Ce que fait le projet
 
