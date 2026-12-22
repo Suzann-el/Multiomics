@@ -1,53 +1,73 @@
-# MultiOmics Response Predictor 
+MultiOmics Response Predictor
 
-## L'application : https://multiomicsprediction.streamlit.app/
+Application en ligne : https://multiomicsprediction.streamlit.app/
 
-Prédiction de réponse thérapeutique à partir de données multi-omiques :
-- **Régression / classification** de la sensibilité à l'erlotinib (GDSC2, LN_IC50) ;
-- **Classification** de la survie à 5 ans (TCGA-BRCA) ;
-- **Transfer learning** GDSC2 → TCGA (MOLI), interprétabilité SHAP, application Streamlit.
+Un projet de recherche qui explore une question simple : les données moléculaires d'une tumeur peuvent-elles aider à prévoir comment un patient va répondre à un traitement contre le cancer ?
 
-![UMAP TCGA-BRCA](docs/umap_tcga_ihc.png)
+Carte des tumeurs du sein TCGA-BRCA, colorées par sous-type
 
+Chaque point est une patiente atteinte d'un cancer du sein. Plus deux points sont proches, plus leur activité génétique se ressemble. Les couleurs indiquent le sous-type de la tumeur.
 
-## Données (toutes réelles, non versionnées)
-| Source | Contenu |
-|---|---|
-| GDSC2 release 8.5 | IC50 erlotinib, 955 lignées |
-| Cell Model Passports (Sanger) | RNA-seq TPM, top 2000 gènes par variance |
-| UCSC Xena | TCGA-BRCA HiSeqV2 (1218 échantillons) |
-| LinkedOmics | Mutations TCGA-BRCA (MutSig2CV) |
-| cBioPortal | Données cliniques TCGA-BRCA |
+Pourquoi ce projet ?
 
+Deux patients atteints du même cancer ne réagissent pas toujours de la même façon au même médicament. Un traitement peut fonctionner très bien chez l'un et pas du tout chez l'autre. Aujourd'hui, il est encore difficile de savoir à l'avance qui va répondre.
 
-## Notebooks 
-NB01 collecte → NB02 EDA/préprocessing → NB03 modèles de base → NB04 MOLI → NB05 SHAP → NB06 app.
+Les « données multi-omiques » décrivent une tumeur à plusieurs niveaux : quels gènes sont actifs (expression), quels gènes sont mutés, etc. L'idée est d'apprendre à un algorithme à repérer, dans ces données, des signes associés à une meilleure ou à une moins bonne réponse.
 
-## Résultats (validation croisée 5 plis)
-| Tâche | Données | Meilleur modèle | Performance |
-|---|---|---|---|
-| Régression LN_IC50 erlotinib | GDSC2, 930 lignées, expression (PCA 429 comp.) | RandomForest | R² ≈ 0,16 ± 0,06 (MAE ≈ 0,96) |
-| Classification sensible/résistant | GDSC2, 930 lignées | XGBoost | AUC ≈ 0,66 |
-| Survie à 5 ans | TCGA-BRCA, 974 patients, PCA + 10 mutations | Régression logistique | AUC ≈ 0,59 |
+Ce projet a été réalisé dans le cadre du Challenge 2 « Prédiction de réponses – Data Science et Omics » (IHU Prism / ICAN / Rosetta Omics).
 
-- Les modèles linéaires pénalisés surajustent en régression (R² négatif) : 429 variables pour 930 lignées.
-- La survie à 5 ans est peu prédictible ici (≈ 9 % d'événements, aucune variable clinique comme le stade) : résultat proche du hasard, reporté tel quel.
-- Le SMOTE est appliqué **dans** chaque pli de validation (appliqué avant, il donnait un AUC artificiel de 1,0 par fuite de données).
-- Les lignées GDSC2 sont appariées à leur expression par identifiant `SANGER_MODEL_ID`, les patients TCGA par ID patient (12 caractères).
+Ce que fait le projet
 
-## Application Streamlit (`app/`)
-```bash
-cd app
-pip install -r requirements.txt
-streamlit run app.py
-# ou
-docker compose up --build   # http://localhost:8501
-```
-L'app prédit la **survie à 5 ans** uniquement : le modèle erlotinib vit dans l'espace GDSC2 et n'est pas applicable aux tumeurs TCGA sans harmonisation (voir MOLI, NB04).
-Sans ces fichiers, les prédictions sont désactivées (aucune probabilité factice).
+Il suit deux questions, avec deux jeux de données publics :
 
-Déploiement Streamlit Community Cloud : repo `<user>/multiomics-challenge2`,
-branche `main`, fichier principal `app/app.py`.
+Un médicament précis, l'erlotinib, agit-il sur des cellules cancéreuses données ? On utilise des centaines de lignées de cellules cancéreuses cultivées en laboratoire, pour lesquelles on connaît à la fois l'activité des gènes et la sensibilité au médicament (base GDSC2).
+Une patiente atteinte d'un cancer du sein sera-t-elle en vie 5 ans après le diagnostic ? On utilise près de 1 000 patientes du programme américain TCGA, avec l'activité de leurs gènes, leurs mutations et leur suivi médical.
 
-## Avertissement
-Outil de recherche, non validé cliniquement.
+Le projet cherche aussi à comprendre pourquoi les modèles prédisent ce qu'ils prédisent : quels gènes ou quels profils pèsent le plus dans la décision.
+
+Ce que montrent les résultats
+
+Pour juger un modèle, on utilise une note appelée AUC : 0,5 signifie « pas mieux que le hasard », 1,0 signifie « parfait ».
+
+Question	Résultat	Ce que ça veut dire
+Une lignée cellulaire est-elle sensible ou résistante à l'erlotinib ?	AUC ≈ 0,66	Un signal existe, mais il reste modeste
+Quelle part de la sensibilité au médicament le modèle explique-t-il ?	≈ 16 %	La majorité de la variation reste inexpliquée
+Une patiente sera-t-elle en vie à 5 ans ?	AUC ≈ 0,59	Proche du hasard
+
+En clair : les données d'expression et de mutations seules ne suffisent pas à prédire fiablement la réponse à un traitement ou la survie. Ces résultats sont présentés tels quels, sans les embellir.
+
+Plusieurs raisons expliquent le résultat sur la survie :
+
+peu de patientes sont décédées dans les 5 ans (environ 9 %), ce qui laisse peu d'exemples à apprendre ;
+le modèle ne connaît pas des informations essentielles comme le stade de la maladie ou le traitement reçu ;
+les patientes encore suivies mais non décédées sont comptées comme survivantes, ce qui peut fausser le résultat.
+Ce que propose l'application
+
+L'application en ligne permet de :
+
+parcourir le projet : les données, leur exploration et les performances des modèles ;
+comprendre les modèles : quels profils génétiques influencent le plus les prédictions, quels gènes diffèrent entre survivantes et non-survivantes ;
+tester une prédiction : charger l'expression des gènes et les mutations d'une patiente pour obtenir un score de survie à 5 ans, avec un rapport PDF ;
+connaître les limites : une section est consacrée à ce que l'outil ne sait pas faire.
+
+Le score affiché est un score du modèle, pas une probabilité médicale. Il n'est pas calibré et ne doit pas être lu comme un pourcentage de chances de survie.
+
+La prédiction concerne uniquement la survie à 5 ans. Le modèle de sensibilité à l'erlotinib a été entraîné sur des cellules de laboratoire : il ne peut pas être appliqué directement à des tumeurs de patientes.
+
+D'où viennent les données ?
+
+Toutes les données sont réelles et publiques :
+
+Source	Contenu
+GDSC2 (Sanger Institute)	Sensibilité de lignées cancéreuses à l'erlotinib
+Cell Model Passports	Activité des gènes de ces lignées
+TCGA-BRCA (via UCSC Xena)	Activité des gènes de tumeurs du sein
+LinkedOmics	Mutations des tumeurs du sein
+cBioPortal	Informations cliniques et suivi des patientes
+Pistes pour aller plus loin
+Ajouter des informations cliniques (stade, âge, traitement) pour améliorer la prédiction de survie.
+Relier les deux jeux de données (cellules de laboratoire et patientes) par une méthode d'apprentissage par transfert, pour que ce qui est appris sur les cellules puisse servir aux tumeurs. Cette piste est en cours d'exploration et ne donne pas encore de résultat validé.
+Valider les modèles sur des cohortes indépendantes plus grandes.
+Avertissement
+
+Il s'agit d'un outil de recherche. Il n'a pas été validé cliniquement et ne doit en aucun cas servir à prendre une décision médicale.
