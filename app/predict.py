@@ -18,7 +18,6 @@ FILES = {
     "gdsc2_cls": "gdsc2_cls_best.joblib",
     "tcga_cls": "tcga_cls_best.joblib",
     "scaler": "scaler_tcga.joblib",
-    "imputer": "imputer_tcga.joblib",
     "pca": "pca_tcga.joblib",
 }
 
@@ -49,6 +48,7 @@ def _prepare(expr_df, models):
     else:
         warns.append("gene_list.json absent : l'ordre/le nombre de gènes n'est pas vérifié.")
     X = expr_df.values.astype(float)
+    # Pas d'imputer pickle : incompatible entre versions de scikit-learn (Colab vs Streamlit Cloud)
     X = np.nan_to_num(X)
     if "scaler" in models:
         X = models["scaler"].transform(X)
