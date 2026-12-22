@@ -7,6 +7,7 @@ Prédiction de réponse thérapeutique à partir de données multi-omiques :
 - **Classification** de la survie à 5 ans (TCGA-BRCA) ;
 - **Transfer learning** GDSC2 → TCGA (MOLI), interprétabilité SHAP, application Streamlit.
 
+![UMAP TCGA-BRCA](docs/umap_tcga_ihc.png)
 
 
 ## Données (toutes réelles, non versionnées)
