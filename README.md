@@ -1,5 +1,7 @@
 # MultiOmics Response Predictor 
 
+## L'application : https://multiomicsprediction.streamlit.app/
+
 Prédiction de réponse thérapeutique à partir de données multi-omiques :
 - **Régression / classification** de la sensibilité à l'erlotinib (GDSC2, LN_IC50) ;
 - **Classification** de la survie à 5 ans (TCGA-BRCA) ;
