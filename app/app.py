@@ -31,7 +31,7 @@ def get_models():
 models = get_models()
 
 st.title("🧬 MultiOmics Response Predictor")
-st.caption("Challenge 2 – IHU Prism / ICAN · GDSC2 (erlotinib) + TCGA-BRCA · usage recherche uniquement")
+st.caption(" GDSC2 (erlotinib) + TCGA-BRCA · usage recherche uniquement")
 
 tab_home, tab_eda, tab_perf, tab_interp, tab_pred, tab_limits = st.tabs(
     ["🏠 Projet", "📊 Exploration", "🎯 Performances", "🔬 Interprétabilité", "🧪 Prédiction patient", "⚠️ Limites"]
